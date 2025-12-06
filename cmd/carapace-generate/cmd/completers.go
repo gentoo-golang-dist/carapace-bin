@@ -20,7 +20,7 @@ var completersCmd = &cobra.Command{
 		}
 
 		if cmd.Flag("code").Changed {
-			fmt.Println(completers.Format("cmd"))
+			fmt.Println(completers.Format("completers")) // TODO pass package by flag
 			return nil
 		}
 

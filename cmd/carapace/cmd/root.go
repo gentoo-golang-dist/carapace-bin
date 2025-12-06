@@ -1,7 +1,5 @@
 package cmd
 
-//go:generate go run ../../carapace-generate/gen.go
-
 import (
 	"fmt"
 	"os"
