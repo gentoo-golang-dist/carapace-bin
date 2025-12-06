@@ -64,7 +64,7 @@ func (c Completers) FormateExecute() string {
 	}
 	sort.Strings(cases)
 
-	return fmt.Sprintf(`func executeCompleter(completer, variant string) {
+	return fmt.Sprintf(`func Execute(completer, variant string) {
 	switch completer {
 %s
 	}

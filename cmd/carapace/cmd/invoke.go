@@ -238,7 +238,7 @@ func invokeCompleter(completer string) string {
 	}()
 
 	os.Args[1] = "_carapace"
-	executeCompleter(completer)
+	completers.Execute(completer)
 
 	w.Close()
 	out := <-outC
