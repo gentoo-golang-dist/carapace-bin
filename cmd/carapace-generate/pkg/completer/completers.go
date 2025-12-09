@@ -16,7 +16,7 @@ import (
 	"github.com/carapace-sh/carapace/pkg/traverse"
 )
 
-func ReadCompleters(dir, goos string) (completer.Completers, error) {
+func ReadCompleters(dir, goos string) (completer.CompleterMap, error) {
 	// TODO shell specific completers
 	// TODO distro specific completers (arch,ubuntu,...)
 	// TODO variants (tldr like tealdear)
@@ -26,7 +26,7 @@ func ReadCompleters(dir, goos string) (completer.Completers, error) {
 		"windows": {"common", "windows"},
 	}
 
-	completers := make(completer.Completers)
+	completers := make(completer.CompleterMap)
 	for _, group := range groups[goos] {
 		groupCompleters, err := readCompleters(dir, group)
 		if err != nil {
@@ -38,7 +38,7 @@ func ReadCompleters(dir, goos string) (completer.Completers, error) {
 	return completers, nil
 }
 
-func readCompleters(dir, group string) (completer.Completers, error) {
+func readCompleters(dir, group string) (completer.CompleterMap, error) {
 	prefix, err := packagePrefix(dir)
 	if err != nil {
 		return nil, err
