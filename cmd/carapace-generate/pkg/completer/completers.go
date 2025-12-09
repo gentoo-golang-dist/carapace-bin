@@ -8,125 +8,15 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"slices"
-	"sort"
 	"strings"
 	"unicode"
 
 	"github.com/carapace-sh/carapace"
+	"github.com/carapace-sh/carapace-bin/pkg/completer"
 	"github.com/carapace-sh/carapace/pkg/traverse"
 )
 
-type Completers map[string][]Completer
-
-func (c Completers) Format(pkg string) string {
-	return fmt.Sprintf(`package %s
-
-import (
-	"github.com/carapace-sh/carapace-bin/cmd/carapace-generate/pkg/completer"
-%s)
-
-%s
-`, pkg, c.FormatImports(), c.FormatCompleters())
-}
-
-func (c Completers) FormatImports() string {
-	s := make([]string, 0)
-	for _, group := range c {
-		for _, completer := range group {
-			s = append(s, completer.FormatImport())
-		}
-	}
-	sort.Strings(s)
-	return strings.Join(s, "\n")
-}
-
-func (c Completers) FormatCompleters() string {
-	s := make([]string, 0)
-	for _, name := range slices.Sorted(maps.Keys(c)) {
-		sVariants := make([]string, 0)
-		for _, variant := range c[name] {
-			sVariants = append(sVariants, fmt.Sprint(variant.FormatCompleter()))
-		}
-		s = append(s, fmt.Sprintf("%q: {\n%s,\n}", name, strings.Join(sVariants, ",\n")))
-	}
-	return fmt.Sprintf(`var completers = completer.Completers{
-%s,			
-}`, strings.Join(s, ",\n"))
-}
-
-func (c Completers) FormatExecute() string {
-	cases := make([]string, 0)
-	for name, variants := range c {
-		switch len(variants) {
-		case 0:
-		case 1:
-			for _, completer := range variants {
-				cases = append(cases, fmt.Sprintf("\t\tcase %q:\n\t\t\t%s.Execute()", name, completer.Variable()))
-			}
-		default:
-			s := make([]string, 0)
-			s = append(s, fmt.Sprintf("\t\tcase %q:\n\t\t\tswitch variant {", name))
-			for _, completer := range variants {
-				switch completer.Variant { // TODO incorrect since it's a slice now (TODO how to handle multiple completer with empty variant)
-				case "":
-					s = append(s, fmt.Sprintf("\t\t\tdefault:\n\t\t\t\t%s.Execute()", completer.Variable()))
-				default:
-					s = append(s, fmt.Sprintf("\t\t\tcase %q:\n\t\t\t\t%s.Execute()", completer.Variant, completer.Variable()))
-				}
-			}
-			s = append(s, "\t\t\t}")
-			cases = append(cases, strings.Join(s, "\n"))
-		}
-	}
-	sort.Strings(cases)
-
-	return fmt.Sprintf(`func Execute(completer, variant string) {
-	switch completer {
-%s
-	}
-}`, strings.Join(cases, "\n"))
-}
-
-type Completer struct {
-	Name        string       `json:"name"`
-	Description string       `json:"description"`
-	Group       string       `json:"group"`
-	Package     string       `json:"package,omitempty"`
-	Spec        string       `json:"spec,omitempty"`
-	Variant     string       `json:"variant,omitempty"`
-	Execute     func() error `json:"-"`
-}
-
-func (c Completer) Variable() string {
-	if c.Variant == "" {
-		return varName(strings.Join([]string{c.Group, c.Name}, "__"))
-	}
-	return varName(strings.Join([]string{c.Group, c.Name, c.Variant}, "__"))
-}
-
-func (c Completer) FormatImport() string {
-	return fmt.Sprintf("\t%s %q", c.Variable(), c.Package)
-}
-
-func (c Completer) FormatCompleter() string {
-	return fmt.Sprintf(`{
-	Name: %q,
-	Description: %q,
-	Group: %q,
-	Package: %q,
-	Variant: %q,
-	Execute: %s,
-}`,
-		c.Name,
-		c.Description,
-		c.Group,
-		c.Package,
-		c.Variant,
-		c.Variable()+".Execute")
-}
-
-func ReadCompleters(dir, goos string) (Completers, error) {
+func ReadCompleters(dir, goos string) (completer.Completers, error) {
 	// TODO shell specific completers
 	// TODO distro specific completers (arch,ubuntu,...)
 	// TODO variants (tldr like tealdear)
@@ -136,7 +26,7 @@ func ReadCompleters(dir, goos string) (Completers, error) {
 		"windows": {"common", "windows"},
 	}
 
-	completers := make(map[string][]Completer)
+	completers := make(completer.Completers)
 	for _, group := range groups[goos] {
 		groupCompleters, err := readCompleters(dir, group)
 		if err != nil {
@@ -148,13 +38,13 @@ func ReadCompleters(dir, goos string) (Completers, error) {
 	return completers, nil
 }
 
-func readCompleters(dir, group string) (map[string][]Completer, error) {
+func readCompleters(dir, group string) (completer.Completers, error) {
 	prefix, err := packagePrefix(dir)
 	if err != nil {
 		return nil, err
 	}
 
-	completers := make(map[string][]Completer)
+	completers := make(completer.Completers)
 	if files, err := os.ReadDir(filepath.Join(dir, group)); err == nil {
 		for _, file := range files {
 			if file.IsDir() && strings.HasSuffix(file.Name(), "_completer") {
@@ -164,7 +54,7 @@ func readCompleters(dir, group string) (map[string][]Completer, error) {
 					if err != nil {
 						return nil, err
 					}
-					completers[name] = append(completers[name], Completer{
+					completers[name] = append(completers[name], completer.Completer{
 						Name:        name,
 						Description: description,
 						Group:       group,
@@ -179,7 +69,7 @@ func readCompleters(dir, group string) (map[string][]Completer, error) {
 							if err != nil {
 								return nil, err
 							}
-							completers[name] = append(completers[name], Completer{
+							completers[name] = append(completers[name], completer.Completer{
 								Name:        name,
 								Description: description,
 								Group:       group,
