@@ -24,7 +24,9 @@ func (c Completers) Format(pkg string) string {
 import (
 %s)
 
-%s`, pkg, c.FormatImports(), c.FormateExecute())
+%s
+
+%s`, pkg, c.FormatImports(), c.FormatCompleters(), c.FormatExecute())
 }
 
 func (c Completers) FormatImports() string {
@@ -38,7 +40,19 @@ func (c Completers) FormatImports() string {
 	return strings.Join(s, "\n")
 }
 
-func (c Completers) FormateExecute() string {
+func (c Completers) FormatCompleters() string {
+	s := make([]string, 0)
+	for name, variants := range c {
+		sVariants := make([]string, 0)
+		for _, variant := range variants {
+			sVariants = append(sVariants, fmt.Sprint(variant.FormatCompleter()))
+		}
+		s = append(s, fmt.Sprintf("%q: [\n%s,\n]", name, strings.Join(sVariants, ",\n")))
+	}
+	return strings.Join(s, "\n")
+}
+
+func (c Completers) FormatExecute() string {
 	cases := make([]string, 0)
 	for name, variants := range c {
 		switch len(variants) {
@@ -72,12 +86,13 @@ func (c Completers) FormateExecute() string {
 }
 
 type Completer struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Group       string `json:"group"`
-	Package     string `json:"package,omitempty"`
-	Spec        string `json:"spec,omitempty"`
-	Variant     string `json:"variant,omitempty"`
+	Name        string       `json:"name"`
+	Description string       `json:"description"`
+	Group       string       `json:"group"`
+	Package     string       `json:"package,omitempty"`
+	Spec        string       `json:"spec,omitempty"`
+	Variant     string       `json:"variant,omitempty"`
+	Execute     func() error `json:"-"`
 }
 
 func (c Completer) Variable() string {
@@ -89,6 +104,23 @@ func (c Completer) Variable() string {
 
 func (c Completer) FormatImport() string {
 	return fmt.Sprintf("\t%s %q", c.Variable(), c.Package)
+}
+
+func (c Completer) FormatCompleter() string {
+	return fmt.Sprintf(`{
+	Name: %q,
+	Description: %q,
+	Group: %q,
+	Package: %q,
+	Variant: %q,
+	Execute: %s,
+}`,
+		c.Name,
+		c.Description,
+		c.Group,
+		c.Package,
+		c.Variant,
+		c.Variable()+".Execute")
 }
 
 func ReadCompleters(dir, goos string) (Completers, error) {
