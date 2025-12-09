@@ -44,7 +44,7 @@ func readCompleters(dir, group string) (completer.CompleterMap, error) {
 		return nil, err
 	}
 
-	completers := make(completer.Completers)
+	completers := make(completer.CompleterMap)
 	if files, err := os.ReadDir(filepath.Join(dir, group)); err == nil {
 		for _, file := range files {
 			if file.IsDir() && strings.HasSuffix(file.Name(), "_completer") {
