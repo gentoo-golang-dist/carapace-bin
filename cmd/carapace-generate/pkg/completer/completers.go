@@ -1,4 +1,4 @@
-package gen
+package completer
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -22,11 +23,11 @@ func (c Completers) Format(pkg string) string {
 	return fmt.Sprintf(`package %s
 
 import (
+	"github.com/carapace-sh/carapace-bin/cmd/carapace-generate/pkg/completer"
 %s)
 
 %s
-
-%s`, pkg, c.FormatImports(), c.FormatCompleters(), c.FormatExecute())
+`, pkg, c.FormatImports(), c.FormatCompleters())
 }
 
 func (c Completers) FormatImports() string {
@@ -42,14 +43,16 @@ func (c Completers) FormatImports() string {
 
 func (c Completers) FormatCompleters() string {
 	s := make([]string, 0)
-	for name, variants := range c {
+	for _, name := range slices.Sorted(maps.Keys(c)) {
 		sVariants := make([]string, 0)
-		for _, variant := range variants {
+		for _, variant := range c[name] {
 			sVariants = append(sVariants, fmt.Sprint(variant.FormatCompleter()))
 		}
-		s = append(s, fmt.Sprintf("%q: [\n%s,\n]", name, strings.Join(sVariants, ",\n")))
+		s = append(s, fmt.Sprintf("%q: {\n%s,\n}", name, strings.Join(sVariants, ",\n")))
 	}
-	return strings.Join(s, "\n")
+	return fmt.Sprintf(`var completers = completer.Completers{
+%s,			
+}`, strings.Join(s, ",\n"))
 }
 
 func (c Completers) FormatExecute() string {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/carapace-sh/carapace"
-	"github.com/carapace-sh/carapace-bin/cmd/carapace-generate/pkg/gen"
+	"github.com/carapace-sh/carapace-bin/cmd/carapace-generate/pkg/completer"
 	"github.com/spf13/cobra"
 )
 
@@ -14,7 +14,7 @@ var completersCmd = &cobra.Command{
 	Short: "",
 	Args:  cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		completers, err := gen.ReadCompleters(args[0], args[1])
+		completers, err := completer.ReadCompleters(args[0], args[1])
 		if err != nil {
 			return err
 		}
