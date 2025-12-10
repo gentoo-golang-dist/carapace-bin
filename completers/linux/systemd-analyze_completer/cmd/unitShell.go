@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"github.com/carapace-sh/carapace"
-	"github.com/carapace-sh/carapace-bin/completers/common/systemd-analyze_completer/cmd/action"
+	"github.com/carapace-sh/carapace-bin/completers/linux/systemd-analyze_completer/cmd/action"
 	"github.com/carapace-sh/carapace-bridge/pkg/actions/bridge"
 	"github.com/spf13/cobra"
 )
