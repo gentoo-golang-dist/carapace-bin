@@ -1,6 +1,6 @@
 package main
 
-import "github.com/carapace-sh/carapace-bin/completers/common/lscpu_completer/cmd"
+import "github.com/carapace-sh/carapace-bin/completers/linux/lscpu_completer/cmd"
 
 func main() {
 	cmd.Execute()

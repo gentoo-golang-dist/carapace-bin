@@ -9,11 +9,12 @@ import (
 
 type Completer struct {
 	Name        string       `json:"name"`
-	Description string       `json:"description"`
-	Group       string       `json:"group"`
+	Description string       `json:"description,omitempty"`
+	Group       string       `json:"group,omitempty"`
 	Package     string       `json:"package,omitempty"`
 	Spec        string       `json:"spec,omitempty"`
 	Variant     string       `json:"variant,omitempty"`
+	Url         string       `json:"url,omitempty"`
 	Execute     func() error `json:"-"`
 }
 
@@ -28,11 +29,13 @@ func (c Completer) FormatCompleter() string {
 	Group: %q,
 	Package: %q,
 	Variant: %q,
+	Url: %q,
 	Execute: %s,
 }`,
 		c.Name,
 		c.Description,
 		c.Group,
+		c.Url,
 		c.Package,
 		c.Variant,
 		c.Variable()+".Execute")

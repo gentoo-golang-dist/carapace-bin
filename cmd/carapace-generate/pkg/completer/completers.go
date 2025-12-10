@@ -54,18 +54,28 @@ func readCompleters(dir, group string) (completer.CompleterMap, error) {
 					if err != nil {
 						return nil, err
 					}
+					url, err := readUrl(dir, group, file.Name())
+					if err != nil {
+						return nil, err
+					}
 					completers[name] = append(completers[name], completer.Completer{
 						Name:        name,
 						Description: description,
 						Group:       group,
 						Package:     filepath.Join(prefix, group, file.Name(), "cmd"),
+						Url:         url,
 					})
 				}
 
 				if variants, err := os.ReadDir(filepath.Join(dir, group, file.Name())); err == nil {
 					for _, variant := range variants {
 						if _, err := os.Stat(filepath.Join(dir, group, file.Name(), variant.Name(), "cmd/root.go")); err == nil {
+							// TODO path for variants not correct (description/url)
 							description, err := readDescription(dir, group, file.Name()+"/"+variant.Name()) // TODO just pass the root.go
+							if err != nil {
+								return nil, err
+							}
+							url, err := readUrl(dir, group, file.Name()+"/"+variant.Name())
 							if err != nil {
 								return nil, err
 							}
@@ -74,6 +84,7 @@ func readCompleters(dir, group string) (completer.CompleterMap, error) {
 								Description: description,
 								Group:       group,
 								Package:     filepath.Join(prefix, group, file.Name(), variant.Name(), "cmd"),
+								Url:         url,
 								Variant:     variant.Name(),
 							})
 						}
@@ -92,6 +103,21 @@ func readDescription(root, goos, completer string) (string, error) {
 	}
 
 	re := regexp.MustCompile("^\tShort: +\"(?P<description>.*)\",$")
+	for _, line := range strings.Split(string(content), "\n") {
+		if re.MatchString(line) {
+			return re.FindStringSubmatch(line)[1], nil
+		}
+	}
+	return "", nil // TODO error?
+}
+
+func readUrl(root, goos, completer string) (string, error) {
+	content, err := os.ReadFile(fmt.Sprintf("%v/%v/%v/cmd/root.go", root, goos, completer))
+	if err != nil {
+		return "", err
+	}
+
+	re := regexp.MustCompile("^\tLong: +\"(?P<url>.*)\",$")
 	for _, line := range strings.Split(string(content), "\n") {
 		if re.MatchString(line) {
 			return re.FindStringSubmatch(line)[1], nil
