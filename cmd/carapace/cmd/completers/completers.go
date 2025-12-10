@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/carapace-sh/carapace-bin/pkg/completer"
 	"github.com/carapace-sh/carapace-bin/pkg/env"
 	"github.com/carapace-sh/carapace/pkg/xdg"
 	"gopkg.in/yaml.v3"
@@ -19,6 +20,36 @@ import (
 //go:generate sh -c "go run ../../../carapace-generate completers --code --tag release ../../../../completers_release darwin > completers_release_darwin.go"
 //go:generate sh -c "go run ../../../carapace-generate completers --code --tag release ../../../../completers_release linux > completers_release_linux.go"
 //go:generate sh -c "go run ../../../carapace-generate completers --code --tag release ../../../../completers_release windows > completers_release_windows.go"
+
+func Completers() (completer.CompleterMap, error) {
+	specs, err := SpecsNew()
+	if err != nil {
+		return nil, err
+	}
+	completers.Merge(specs) // TODO modifies completers
+	return completers, nil
+
+}
+
+func SpecsNew() (completer.CompleterMap, error) { // TODO rename (remove old spec function)
+	dir, err := xdg.UserConfigDir()
+	if err != nil {
+		return nil, err
+	}
+	// TODO system specs
+	return completer.ReadSpecs(filepath.Join(dir, "carapace", "specs"), "user")
+}
+
+func Lookup(nameVariant string) (*completer.Completer, error) {
+	m, err := Completers() // TODO lookup needs to use a quick version (skip parsing of specs for descriptions)
+	if err != nil {
+		return nil, err
+	}
+	if c, ok := m.Get(nameVariant); ok {
+		return c, nil
+	}
+	return nil, fmt.Errorf("unknonw completer/variant: %#v", nameVariant)
+}
 
 var (
 	descriptions = make(map[string]string)

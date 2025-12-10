@@ -32,6 +32,17 @@ import (
 `, tag, pkg, c.FormatImports(), c.FormatCompleters())
 }
 
+func (c CompleterMap) Merge(other CompleterMap) {
+	// TODO use copy?
+	for name, otherVariants := range other {
+		if variants, ok := c[name]; ok {
+			variants = append(variants, otherVariants...)
+		} else {
+			c[name] = otherVariants
+		}
+	}
+}
+
 func (c CompleterMap) FormatImports() string {
 	s := make([]string, 0)
 	for _, group := range c {

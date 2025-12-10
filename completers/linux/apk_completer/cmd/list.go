@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"github.com/carapace-sh/carapace"
-	"github.com/carapace-sh/carapace-bin/completers/common/apk_completer/cmd/common"
+	"github.com/carapace-sh/carapace-bin/completers/linux/apk_completer/cmd/common"
 	"github.com/spf13/cobra"
 )
 
