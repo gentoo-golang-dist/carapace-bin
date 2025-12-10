@@ -8,7 +8,15 @@ import (
 	"strings"
 )
 
-type CompleterMap map[string][]Completer
+type CompleterMap map[string]Completers
+
+func (c CompleterMap) Get(nameVariant string) (*Completer, bool) {
+	name, variant, _ := strings.Cut(nameVariant, "/")
+	if variants, ok := c[name]; ok {
+		return variants.Get(variant)
+	}
+	return nil, false
+}
 
 func (c CompleterMap) Format(pkg, tag string) string {
 	if tag != "" {
@@ -36,6 +44,8 @@ func (c CompleterMap) FormatImports() string {
 }
 
 func (c CompleterMap) FormatCompleters() string {
+	c.SortVariants()
+
 	s := make([]string, 0)
 	for _, name := range slices.Sorted(maps.Keys(c)) {
 		sVariants := make([]string, 0)
@@ -46,4 +56,10 @@ func (c CompleterMap) FormatCompleters() string {
 	}
 	return fmt.Sprintf(`var completers = completer.CompleterMap{
 %s}`, strings.Join(s, ",\n"))
+}
+
+func (c CompleterMap) SortVariants() {
+	for _, variants := range c {
+		sort.Sort(variants)
+	}
 }

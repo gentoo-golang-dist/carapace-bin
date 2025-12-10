@@ -24,6 +24,7 @@ var completersCmd = &cobra.Command{
 			return nil
 		}
 
+		completers.SortVariants()
 		m, err := json.Marshal(completers)
 		if err != nil {
 			return err

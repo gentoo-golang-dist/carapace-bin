@@ -2,6 +2,7 @@ package completer
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"unicode"
 )
@@ -58,6 +59,16 @@ func varName(name string) string {
 }
 
 type Completers []Completer
+
+func (c Completers) Get(variant string) (*Completer, bool) {
+	sort.Sort(c) // TODO this modifies c
+	for _, completer := range c {
+		if variant == "" || completer.Variant == variant {
+			return &completer, true
+		}
+	}
+	return nil, false
+}
 
 func (c Completers) Len() int { return len(c) }
 func (c Completers) Less(i, j int) bool {
