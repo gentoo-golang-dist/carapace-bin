@@ -1,6 +1,6 @@
 package main
 
-import "github.com/carapace-sh/carapace-bin/completers/common/fish_completer/cmd"
+import "github.com/carapace-sh/carapace-bin/completers/unix/fish_completer/cmd"
 
 func main() {
 	cmd.Execute()
