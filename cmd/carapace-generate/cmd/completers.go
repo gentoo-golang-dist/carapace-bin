@@ -20,7 +20,7 @@ var completersCmd = &cobra.Command{
 		}
 
 		if cmd.Flag("code").Changed {
-			fmt.Println(completers.Format("completers")) // TODO pass package by flag
+			fmt.Println(completers.Format("completers", cmd.Flag("tag").Value.String())) // TODO pass package by flag
 			return nil
 		}
 
@@ -38,6 +38,7 @@ func init() {
 	carapace.Gen(completersCmd).Standalone()
 
 	completersCmd.Flags().Bool("code", false, "output go code")
+	completersCmd.Flags().String("tag", "", "build tag for code output")
 	rootCmd.AddCommand(completersCmd)
 
 	carapace.Gen(completersCmd).PositionalCompletion(

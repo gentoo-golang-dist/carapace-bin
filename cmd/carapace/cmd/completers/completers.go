@@ -13,12 +13,12 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-//go:generate sh -c "go run ../../../carapace-generate completers --code ../../../../completers darwin > completers_darwin.go"
-//go:generate sh -c "go run ../../../carapace-generate completers --code ../../../../completers linux > completers_linux.go"
-//go:generate sh -c "go run ../../../carapace-generate completers --code ../../../../completers windows > completers_windows.go"
-//go:generate sh -c "go run ../../../carapace-generate completers --code ../../../../completers_release darwin > completers_release_darwin.go"
-//go:generate sh -c "go run ../../../carapace-generate completers --code ../../../../completers_release linux > completers_release_linux.go"
-//go:generate sh -c "go run ../../../carapace-generate completers --code ../../../../completers_release windows > completers_release_windows.go"
+//go:generate sh -c "go run ../../../carapace-generate completers --code --tag !release ../../../../completers darwin > completers_darwin.go"
+//go:generate sh -c "go run ../../../carapace-generate completers --code --tag !release ../../../../completers linux > completers_linux.go"
+//go:generate sh -c "go run ../../../carapace-generate completers --code --tag !release ../../../../completers windows > completers_windows.go"
+//go:generate sh -c "go run ../../../carapace-generate completers --code --tag release ../../../../completers_release darwin > completers_release_darwin.go"
+//go:generate sh -c "go run ../../../carapace-generate completers --code --tag release ../../../../completers_release linux > completers_release_linux.go"
+//go:generate sh -c "go run ../../../carapace-generate completers --code --tag release ../../../../completers_release windows > completers_release_windows.go"
 
 var (
 	descriptions = make(map[string]string)

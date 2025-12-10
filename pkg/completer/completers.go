@@ -10,15 +10,18 @@ import (
 
 type CompleterMap map[string][]Completer
 
-func (c CompleterMap) Format(pkg string) string {
-	return fmt.Sprintf(`package %s
+func (c CompleterMap) Format(pkg, tag string) string {
+	if tag != "" {
+		tag = fmt.Sprintf("//go:build %s\n", tag)
+	}
+	return fmt.Sprintf(`%spackage %s
 
 import (
 	"github.com/carapace-sh/carapace-bin/pkg/completer"
 %s)
 
 %s
-`, pkg, c.FormatImports(), c.FormatCompleters())
+`, tag, pkg, c.FormatImports(), c.FormatCompleters())
 }
 
 func (c CompleterMap) FormatImports() string {
