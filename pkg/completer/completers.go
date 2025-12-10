@@ -36,7 +36,7 @@ func (c CompleterMap) Merge(other CompleterMap) {
 	// TODO use copy?
 	for name, otherVariants := range other {
 		if variants, ok := c[name]; ok {
-			variants = append(variants, otherVariants...)
+			c[name] = append(variants, otherVariants...)
 		} else {
 			c[name] = otherVariants
 		}
