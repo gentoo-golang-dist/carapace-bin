@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"github.com/carapace-sh/carapace"
-	"github.com/carapace-sh/carapace-bin/completers/common/lsfd_completer/cmd/action"
+	"github.com/carapace-sh/carapace-bin/completers/linux/lsfd_completer/cmd/action"
 	"github.com/carapace-sh/carapace-bin/pkg/actions/ps"
 	"github.com/carapace-sh/carapace/pkg/style"
 	"github.com/spf13/cobra"
