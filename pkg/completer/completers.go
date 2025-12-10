@@ -45,6 +45,5 @@ func (c CompleterMap) FormatCompleters() string {
 		s = append(s, fmt.Sprintf("%q: {\n%s,\n}", name, strings.Join(sVariants, ",\n")))
 	}
 	return fmt.Sprintf(`var completers = completer.CompleterMap{
-%s,			
-}`, strings.Join(s, ",\n"))
+%s}`, strings.Join(s, ",\n"))
 }
