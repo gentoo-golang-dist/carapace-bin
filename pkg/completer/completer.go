@@ -56,3 +56,31 @@ func varName(name string) string {
 		".", "_",
 	).Replace(name)
 }
+
+type Completers []Completer
+
+func (c Completers) Len() int { return len(c) }
+func (c Completers) Less(i, j int) bool {
+	if b := strings.Compare(c[i].Name, c[j].Name) < 0; b {
+		return b
+	}
+
+	groupPriority := map[string]int{
+		// user specs
+		"user": -5,
+		// system specs
+		"system": -4,
+		// TODO shells? more specific stuff
+		// os
+		"darwin":  -1,
+		"linux":   -1,
+		"windows": -1,
+		// TODO support pseudo os 'termux'?
+	}
+	if b := groupPriority[c[i].Group] < groupPriority[c[j].Group]; b {
+		return b
+	}
+
+	return strings.Compare(c[i].Variant, c[j].Variant) < 0
+}
+func (c Completers) Swap(i, j int) { c[i], c[j] = c[j], c[i] }
