@@ -35,9 +35,9 @@ func (c Completer) FormatCompleter() string {
 		c.Name,
 		c.Description,
 		c.Group,
-		c.Url,
 		c.Package,
 		c.Variant,
+		c.Url,
 		c.Variable()+".Execute")
 }
 
