@@ -48,6 +48,20 @@ func Optimize(dir string) error {
 			if strings.HasSuffix(filepath.Dir(path), "/cmd") {
 				switch filepath.Base(path) {
 				case "root.go":
+					// TODO assumes all go files are subcommands and have an init function
+					entries, err := os.ReadDir(filepath.Dir(path))
+					if err != nil {
+						return err
+					}
+
+					initFuncs := make([]string, 0)
+					for _, entry := range entries {
+						if !entry.IsDir() && entry.Name() != "root.go" && filepath.Ext(entry.Name()) == ".go" {
+							initFuncs = append(initFuncs, fmt.Sprintf("	init_%v()", strings.TrimSuffix(entry.Name(), ".go")))
+						}
+					}
+					patched = strings.Replace(patched, "\nfunc Execute() error {", "\nfunc Execute() error {\n"+strings.Join(initFuncs, "\n"), 1)
+
 				default:
 					patched = strings.Replace(patched, "\nfunc init() {", fmt.Sprintf("\nfunc init_%v() {", strings.TrimSuffix(info.Name(), ".go")), 1)
 					// initFuncs = append(initFuncs, fmt.Sprintf("	init_%v()", strings.TrimSuffix(file.Name(), ".go")))
