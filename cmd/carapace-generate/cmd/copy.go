@@ -9,9 +9,9 @@ import (
 var copyCmd = &cobra.Command{
 	Use:   "copy",
 	Short: "",
-	Args:  cobra.ExactArgs(2),
+	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return completer.Optimize(args[0], args[1])
+		return completer.Optimize(args[0])
 	},
 }
 

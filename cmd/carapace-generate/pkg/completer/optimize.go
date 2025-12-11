@@ -9,11 +9,12 @@ import (
 	"strings"
 )
 
-func Optimize(source, target string) error {
-	var err error
-	if source, err = filepath.Abs(source); err != nil {
+func Optimize(dir string) error {
+	source, err := filepath.Abs(dir)
+	if err != nil {
 		return err
 	}
+	target := source + "_release"
 
 	if _, err := os.Stat(target); err == nil || !os.IsNotExist(err) {
 		return errors.New("target directory exists")
