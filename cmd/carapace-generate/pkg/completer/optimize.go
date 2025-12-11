@@ -1,0 +1,64 @@
+package completer
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+func Optimize(source, target string) error {
+	var err error
+	if source, err = filepath.Abs(source); err != nil {
+		return err
+	}
+
+	if _, err := os.Stat(target); err == nil || !os.IsNotExist(err) {
+		return errors.New("target directory exists")
+	}
+
+	if err := os.Mkdir(target, os.ModePerm); err != nil {
+		return err
+	}
+
+	prefix, err := packagePrefix(source)
+	if err != nil {
+		return err
+	}
+	importReplacer := strings.NewReplacer(
+		prefix,
+		filepath.ToSlash(filepath.Join(filepath.Dir(prefix), filepath.Base(target))), // TODO not always correct
+	)
+	return filepath.Walk(source, func(path string, info fs.FileInfo, err error) error {
+		if info.IsDir() {
+			return nil
+		}
+
+		// TODO update import
+		content, err := os.ReadFile(path) // TODO this fully reads file into memory
+		if err != nil {
+			return err
+		}
+
+		if filepath.Ext(path) == ".go" {
+			patched := importReplacer.Replace(string(content)) // TODO potential issues when prefix is used otherwise than import
+			if strings.HasSuffix(filepath.Dir(path), "/cmd") {
+				switch filepath.Base(path) {
+				case "root.go":
+				default:
+					patched = strings.Replace(patched, "\nfunc init() {", fmt.Sprintf("\nfunc init_%v() {", strings.TrimSuffix(info.Name(), ".go")), 1)
+					// initFuncs = append(initFuncs, fmt.Sprintf("	init_%v()", strings.TrimSuffix(file.Name(), ".go")))
+				}
+			}
+			content = []byte(patched)
+		}
+
+		targetPath := filepath.Join(target, strings.TrimPrefix(path, source))
+		if err := os.MkdirAll(filepath.Dir(targetPath), os.ModePerm); err != nil {
+			return err
+		}
+		return os.WriteFile(targetPath, content, info.Mode())
+	})
+}
